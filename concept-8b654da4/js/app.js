@@ -284,6 +284,18 @@
   if (ans) $("#find-hint").textContent = `Je hebt al geantwoord voor ${ans.household}. Wil je iets wijzigen? Zoek je naam opnieuw op.`;
 
   // ---------- password gate ----------
+  // the photo is in the public repo only encrypted; the key comes with the card content
+  async function showPhoto(key) {
+    const fig = $("#foto"), img = fig.querySelector("img");
+    if (!key || img.src) return;
+    try {
+      const buf = await (await fetch("img/foto.bin")).arrayBuffer();
+      const k = await crypto.subtle.importKey("raw", Uint8Array.from(atob(key), c => c.charCodeAt(0)), "AES-GCM", false, ["decrypt"]);
+      const data = await crypto.subtle.decrypt({ name: "AES-GCM", iv: buf.slice(0, 12) }, k, buf.slice(12));
+      img.src = URL.createObjectURL(new Blob([data], { type: "image/webp" }));
+    } catch { fig.remove(); }
+  }
+
   // a new card resets the household; a wrong one keeps the stored card
   async function unlock(fresh) {
     if (!pw) return renderInvite();
@@ -292,6 +304,7 @@
       C = await api.auth();
       if (fresh || pw !== store.get("pw")) { try { localStorage.removeItem("bruiloft_invite"); localStorage.removeItem("bruiloft_answered"); } catch {} }
       store.set("pw", pw);
+      showPhoto(C.photoKey);
     } catch (err) {
       const prev = store.get("pw");
       pw = err.message === "wachtwoord" && prev && prev !== pw ? prev : err.message === "wachtwoord" ? "" : pw;
