@@ -34,7 +34,7 @@ window.SITE = {
 
   faq: [
     { q: "Mogen kinderen mee?", a: "Nee, we vieren deze dag met volwassenen. Hopelijk lukt het om oppas te regelen." },
-    { q: "Wat trek ik aan?", a: "De dresscode is feestelijk: trek iets aan waarin jij je feestelijk voelt. Dat kan een pak of jurk zijn, maar net zo goed je mooiste broek met een mooi shirt. Begin april kan het fris zijn, dus neem een jas of vest mee." },
+    { q: "Wat trek ik aan?", a: "De dresscode is feestelijk: trek iets aan waar jij je goed en feestelijk in voelt. Dat kan een pak of jurk zijn, maar net zo goed je mooiste broek met een mooi shirt. Begin april kan het fris zijn, dus neem een jas of vest mee." },
     { q: "Ik wil iets doen of een speech geven", a: "Leuk! Meld het vooraf bij de ceremoniemeesters via wouterennynketrouwen@gmail.com. Zij houden het programma bij en zorgen dat alles past." },
     { q: "Ik heb een dieetwens of allergie", a: "Zet het in het antwoordformulier, dan geven wij het door aan de keuken.", meal: true },
     { q: "Ik kan toch niet meer komen", a: "Jammer! Zoek je naam opnieuw op en stuur een nieuw antwoord; het laatste antwoord telt. Is het vlak voor de bruiloft, mail dan ook even de ceremoniemeesters." }

@@ -86,7 +86,7 @@
     $("#locaties").hidden = !pk.length;
     $("#places").innerHTML = pk.map(k => { const p = C.places[k]; return `
       <article class="place" id="place-${k}">
-        <h3>${esc(p.name)}</h3><p class="sub">${esc(items.filter(i => i.place === k).map(i => i.title.toLowerCase()).join(", ").replace(/, ([^,]*)$/, " en $1"))}</p>
+        <h3>${esc(p.name)}</h3><p class="sub">${esc(items.filter(i => i.place === k).map(i => i.title.toLowerCase()).join(", "))}</p>
         <dl><dt>Adres</dt><dd>${esc(p.address)}</dd>
         <dt>Bereikbaarheid</dt><dd>${esc(p.travel)}</dd>
         <dt>Parkeren</dt><dd>${esc(p.parking)}</dd></dl>
@@ -219,7 +219,7 @@
       <div class="field"><label for="msg">Nog iets kwijt?</label><textarea id="msg" placeholder="Vraag of opmerking"></textarea></div>
       <div class="form-actions"><button type="button" class="link-btn" id="back">← Terug</button>
         <button class="btn" type="submit">Verstuur antwoord</button></div>
-      <p class="error" id="form-err"></p>`;
+      <p class="error" id="form-err" aria-live="polite"></p>`;
     show(form);
     form.scrollIntoView({ behavior: "smooth", block: "start" });
   }
@@ -228,6 +228,10 @@
     if (e.target.name?.startsWith("come")) {
       const p = e.target.closest(".person");
       p.querySelector(".parts").hidden = e.target.value !== "ja";
+    }
+    if (e.target.type === "checkbox") {
+      const p = e.target.closest(".person"), d = p.querySelector(".diet");
+      if (d) d.closest(".person").querySelectorAll('label[for^="d"], .diet').forEach(x => x.hidden = ![...p.querySelectorAll(".parts input:checked")].some(c => c.value !== "receptie"));
     }
   });
   form.addEventListener("click", e => {
@@ -241,12 +245,22 @@
   form.addEventListener("submit", async e => {
     e.preventDefault();
     const parts = form.dataset.parts.split(",").filter(Boolean);
+    $("#form-err").textContent = "";
+    for (const el of form.querySelectorAll(".person")) {
+      const n = el.querySelector(".pname");
+      if (n && !n.value.trim()) { n.value = ""; n.reportValidity(); return; }
+      const yes = form.querySelector(`input[name=come${el.dataset.i}]:checked`)?.value === "ja";
+      if (yes && parts.length > 1 && !el.querySelector(".parts input[type=checkbox]:checked")) {
+        $("#form-err").textContent = "Kies per persoon minstens één onderdeel, of kies “Helaas, ik kan niet”.";
+        return;
+      }
+    }
     const people = [...form.querySelectorAll(".person")].map(el => {
       const i = el.dataset.i;
       const come = form.querySelector(`input[name=come${i}]:checked`)?.value === "ja";
       const chosen = parts.length > 1 ? [...el.querySelectorAll(".parts input[type=checkbox]:checked")].map(c => c.value) : parts;
       return {
-        name: el.querySelector(".pname")?.value.trim() || el.querySelector(".person-name").textContent,
+        name: el.querySelector(".pname")?.value.trim() || el.querySelector(".person-name")?.textContent || "",
         come: come && (chosen.length > 0 || !parts.length),
         parts: come ? chosen : [],
         diet: come ? (el.querySelector(".diet")?.value.trim() || "") : ""
@@ -302,15 +316,23 @@
     document.body.classList.add("checking");
     try {
       C = await api.auth();
-      if (fresh || pw !== store.get("pw")) { try { localStorage.removeItem("bruiloft_invite"); localStorage.removeItem("bruiloft_answered"); } catch {} }
+      if (fresh || pw !== store.get("pw")) {
+        try { localStorage.removeItem("bruiloft_invite"); localStorage.removeItem("bruiloft_answered"); } catch {}
+        $("#find-q").value = ""; $("#matches").innerHTML = ""; $("#find-hint").textContent = ""; show(findForm);
+      }
       store.set("pw", pw);
       showPhoto(C.photoKey);
     } catch (err) {
-      const prev = store.get("pw");
-      pw = err.message === "wachtwoord" && prev && prev !== pw ? prev : err.message === "wachtwoord" ? "" : pw;
-      if (!pw) { try { localStorage.removeItem("bruiloft_pw"); } catch {} }
-      $("#pw-err").textContent = err.message === "wachtwoord" ? "Dat wachtwoord kennen we niet. Kijk nog even op je kaart." : "Er ging iets mis. Probeer het later nog eens.";
-      if (pw && pw === prev) { document.body.classList.remove("checking"); return unlock(); }
+      const prev = store.get("pw"), wrong = err.message === "wachtwoord";
+      $("#pw-err").textContent = wrong ? "Dat wachtwoord kennen we niet. Kijk nog even op je kaart." : "Er ging iets mis. Probeer het later nog eens.";
+      if (wrong && prev && prev !== pw) {
+        // bad scan or typo: keep the card this browser already had
+        pw = prev; document.body.classList.remove("checking");
+        await unlock();
+        if (C) $("#find-hint").textContent = "Die code kennen we niet; je ziet nog je eerdere kaart.";
+        return;
+      }
+      if (wrong) { pw = ""; try { localStorage.removeItem("bruiloft_pw"); } catch {} }
       C = null;
     }
     document.body.classList.remove("checking");

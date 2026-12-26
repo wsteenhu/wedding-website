@@ -12,7 +12,7 @@ Statische site (HTML/CSS/JS, geen build-stap) met RSVP naar de Google Sheet **RS
 - De QR-code op de kaart is `https://wouterennynketrouwen.nl/#wachtwoord`. Het deel na `#` gaat niet naar de server. Wie het adres intypt, vult het wachtwoord zelf in; hoofdletters en spaties maken niet uit.
 - Zonder geldig wachtwoord geeft de backend niets: geen programma, locaties, contact of namen.
 - Naam opzoeken kan alleen met voor- én achternaam, en alleen binnen de eigen kaart.
-- Na te veel foute wachtwoorden (100 binnen een kwartier) stopt de backend even, voor iedereen.
+- Een fout wachtwoord krijgt een korte vertraging, zodat raden geen zin heeft.
 
 ## Hoe het werkt
 
