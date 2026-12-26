@@ -94,7 +94,7 @@
     document.querySelector('.nav a[href="#locaties"]').parentElement.hidden = !pk.length;
     syncMap(pk);
 
-    $("#faq").innerHTML = [...S.faq, ...(C?.faq || [])].filter(f => (!f.part || parts.includes(f.part)) && (!f.meal || parts.some(k => k !== "receptie")))
+    $("#faq").innerHTML = (C ? [...S.faq, ...C.faq] : []).filter(f => (!f.part || parts.includes(f.part)) && (!f.meal || parts.some(k => k !== "receptie")))
       .map(f => `<details><summary>${esc(f.q)}</summary><p>${esc(f.a)}</p></details>`).join("");
   }
   // back to an empty search, not the previous household's form
