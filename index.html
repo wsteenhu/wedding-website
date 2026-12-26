@@ -3,31 +3,127 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="claude:search" content="Trouwwebsite met een getekend klaprozenveld als voorkant, het programma van de dag, een antwoordformulier waarin gasten hun naam opzoeken, locaties met kaart, cadeau-informatie en veelgestelde vragen. Gebroken wit papier, rode serif-letters en kapitalen, zoals de trouwkaart.">
 <meta name="robots" content="noindex, nofollow">
 <title>Nynke &amp; Wouter · 3 april 2027</title>
-<link rel="icon" href="concept-8b654da4/img/favicon.svg" type="image/svg+xml">
-<script>
-// test mode: browsers that opened the preview once are forwarded there, keeping ?u= / ?c=
-try { const p = JSON.parse(localStorage.getItem("bruiloft_preview")); if (p && p !== location.pathname) location.replace(p + location.search + location.hash); } catch (e) {}
-</script>
-<style>
-@font-face{font-family:"Cormorant";src:url(concept-8b654da4/fonts/cormorant-500.woff2) format("woff2");font-weight:500}
-@font-face{font-family:"Cormorant";src:url(concept-8b654da4/fonts/cormorant-italic-500.woff2) format("woff2");font-weight:500;font-style:italic}
-@font-face{font-family:"Jost";src:url(concept-8b654da4/fonts/jost-500.woff2) format("woff2");font-weight:500}
-body{margin:0;min-height:100vh;display:grid;place-items:center;background:#f4efe5;color:#2e2a24;font:500 1.3rem/1.5 "Cormorant",Georgia,serif;text-align:center;padding:2rem;box-sizing:border-box}
-.k{font-style:italic;color:#b5372b;font-size:clamp(1.5rem,4vw,2rem);margin:0}
-h1{font:500 clamp(1.9rem,7vw,3.2rem)/1.1 "Jost",sans-serif;letter-spacing:.09em;margin:.35em 0 .45em}
-.d{font:500 .78rem "Jost",sans-serif;letter-spacing:.19em;text-transform:uppercase;margin:0 0 1.6rem}
-img{width:46px;margin:2rem auto 0;display:block;mix-blend-mode:multiply}
-</style>
+<meta name="description" content="Nynke en Wouter gaan trouwen, zaterdag 3 april 2027 in Amersfoort.">
+<meta property="og:title" content="Nynke &amp; Wouter gaan trouwen">
+<meta property="og:description" content="Zaterdag 3 april 2027 · Amersfoort">
+<meta property="og:image" content="https://wouterennynketrouwen.nl/img/veld.webp">
+<meta name="theme-color" content="#f4efe5">
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/cormorant-500.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="vendor/leaflet.css">
+<link rel="stylesheet" href="css/style.css?v=6">
 </head>
 <body>
+
+<nav class="nav" id="nav">
+  <a class="nav-brand" href="#top">N <span>&amp;</span> W</a>
+  <button class="nav-toggle" aria-label="Menu" aria-expanded="false">☰</button>
+  <ul>
+    <li class="locked" hidden><a href="#programma">Programma</a></li>
+    <li class="locked" hidden><a href="#rsvp" class="nav-cta">Ben je erbij?</a></li>
+    <li hidden><a href="#locaties">Locaties</a></li>
+    <li><a href="#cadeau">Cadeau</a></li>
+    <li><a href="#vragen">Vragen</a></li>
+    <li class="photos-link" hidden><a href="#fotos">Foto's</a></li>
+  </ul>
+</nav>
+
+<header class="hero" id="top">
+  <div class="hero-text">
+    <p class="hero-kicker">Wij gaan trouwen</p>
+    <h1 data-bind="names"></h1>
+    <p class="hero-date"><span data-bind="dateText"></span> · <span data-bind="city"></span></p>
+    <p class="countdown" id="countdown"></p>
+    <a class="btn" href="#rsvp">Laat weten of je komt</a>
+  </div>
+  <div class="hero-art"><img src="img/veld.webp" alt="Getekend klaprozenveld in de Pyreneeën met twee figuurtjes en een vogel" width="1300" height="1473"></div>
+</header>
+
 <main>
-<p class="k">Wij gaan trouwen</p>
-<h1>NYNKE &amp; WOUTER</h1>
-<p class="d">Zaterdag 3 april 2027 · Amersfoort</p>
-<p style="color:#6b6258">Hier komt binnenkort alles over onze dag.</p>
-<img src="concept-8b654da4/img/korenbloem.webp?v=2" alt="">
+  <section class="story narrow" id="verhaal">
+    <div id="story"></div>
+    <figure class="photo locked" id="foto" hidden><img alt="Wouter en Nynke in een veld vol klaprozen, met bergen op de achtergrond" width="1400" height="1050"></figure>
+  </section>
+
+  <section id="toegang" class="narrow center">
+    <h2>Ben je erbij?</h2>
+    <p class="lede">Scan de QR-code op je kaart, of vul hier het wachtwoord van je kaart in. Dan zie je je programma en kun je laten weten of je komt.</p>
+    <form id="pw-form" class="card">
+      <label for="pw-input">Wachtwoord van je kaart</label>
+      <div class="row">
+        <input id="pw-input" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Bijv. a1b2c3d4e5" required>
+        <button class="btn" type="submit">Open</button>
+      </div>
+      <p class="error" id="pw-err" aria-live="polite"></p>
+    </form>
+  </section>
+
+  <section id="programma" class="locked" hidden>
+    <h2>Programma</h2>
+    <p class="lede" id="programma-lede"></p>
+    <ol class="timeline" id="timeline"></ol>
+    <div id="dresscode"></div>
+    <div class="cal-links" id="cal-links"></div>
+  </section>
+
+  <section id="rsvp" class="rsvp-section locked" hidden>
+    <h2>Ben je erbij?</h2>
+    <p class="lede" id="rsvp-lede"></p>
+    <div class="card" id="rsvp-app">
+      <!-- step 1: find -->
+      <form id="rsvp-find" class="step">
+        <label for="find-q">Je voor- en achternaam</label>
+        <div class="row">
+          <input id="find-q" name="q" autocomplete="name" placeholder="Voor- en achternaam" required minlength="3">
+          <button class="btn" type="submit">Zoek</button>
+        </div>
+        <ul class="matches" id="matches"></ul>
+        <p class="hint" id="find-hint" aria-live="polite"></p>
+      </form>
+      <!-- step 2: answer -->
+      <form id="rsvp-form" class="step" hidden></form>
+      <!-- step 3: done -->
+      <div id="rsvp-done" class="step" hidden></div>
+    </div>
+  </section>
+
+  <section id="locaties" hidden>
+    <h2>Locaties en vervoer</h2>
+    <div id="map" class="map" role="img" aria-label="Kaart met de locaties"></div>
+    <div class="places" id="places"></div>
+  </section>
+
+  <section id="cadeau" class="narrow center">
+    <img class="deco" src="img/korenbloem.webp?v=2" alt="" width="260" height="432">
+    <h2>Cadeau</h2>
+    <p id="gift-text"></p>
+    <p id="gift-pay"></p>
+  </section>
+
+  <section id="vragen" class="narrow">
+    <h2>Veelgestelde vragen</h2>
+    <div id="faq"></div>
+    <div class="contact" id="contact"></div>
+  </section>
+
+  <section id="fotos" class="narrow center" hidden>
+    <h2>Foto's</h2>
+    <p>Bedankt dat je erbij was. Hier staan de foto's, en je kunt die van jezelf toevoegen.</p>
+    <p><a class="btn" id="photos-btn" href="#" target="_blank" rel="noopener">Naar het fotoalbum</a></p>
+  </section>
 </main>
+
+<footer>
+  <p data-bind="names"></p>
+  <p class="small"><span data-bind="dateText"></span></p>
+  <img class="bergen" src="img/bergen.webp" alt="" width="2000" height="299" loading="lazy">
+</footer>
+
+<script src="vendor/leaflet.js"></script>
+<script src="js/config.js?v=9"></script>
+<script src="js/app.js?v=11"></script>
 </body>
 </html>

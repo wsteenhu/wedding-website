@@ -27,8 +27,6 @@ Na een wijziging in de backend: **Implementeren > Implementaties beheren > bewer
 
 Zet in `js/config.js` `showPhotos: true` en vul `photosUrl` in (gedeeld Google Foto's-album).
 
-## Live gaan
+## Live
 
-Nu staat op de hoofdpagina een "binnenkort"-pagina en staat de echte site in `concept-8b654da4/`. Live gaan = de inhoud van die map terugzetten naar de hoofdmap (`git mv concept-8b654da4/* .`) en de map weghalen.
-
-Testmodus: wie de preview één keer opent, wordt daarna vanaf de "binnenkort"-pagina doorgestuurd naar de preview, inclusief het wachtwoord uit de QR-code. Anderen zien "binnenkort". Bij live gaan verdwijnt dit vanzelf.
+De site staat sinds 26 december 2026 live op de hoofdpagina. Oude links naar `concept-8b654da4/` sturen door naar de hoofdpagina, inclusief het wachtwoord.

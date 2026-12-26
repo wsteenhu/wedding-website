@@ -8,7 +8,6 @@
   };
 
   // test mode: remember this page so the coming-soon page forwards card QR scans here
-  store.set("preview", location.pathname);
 
   // ---------- API (Apps Script; every call carries the card password) ----------
   const api = {
