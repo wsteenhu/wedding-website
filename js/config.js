@@ -15,7 +15,7 @@ window.SITE = {
   // Parts of the day. Guests only see the parts they are invited to.
   parts: {
     ceremonie: "Lunch en ceremonie",
-    receptie: "Receptie",
+    receptie: "Feestelijke borrel",
     diner: "Diner"
   },
 
