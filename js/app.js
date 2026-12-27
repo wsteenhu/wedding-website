@@ -63,6 +63,8 @@
     const items = C ? C.schedule.filter(i => parts.includes(i.part)) : [];
     document.querySelectorAll(".locked").forEach(el => el.hidden = !C);
     $("#toegang").hidden = !!C;
+    // the cards for the date jar are at the borrel
+    $("#datepot").hidden = !C || !C.parts.some(k => k !== "ceremonie");
     document.querySelectorAll('a[href="#rsvp"].btn').forEach(a => a.href = C ? "#rsvp" : "#toegang");
     const lede = inv && C && parts.length < C.parts.length ? "Dat vieren we graag met jullie!" : C?.lede || "";
     $("#programma-lede").innerHTML = esc(lede) +
