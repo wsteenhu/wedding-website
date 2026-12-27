@@ -14,7 +14,11 @@
 <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/cormorant-500.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="vendor/leaflet.css">
-<link rel="stylesheet" href="css/style.css?v=6">
+<script>
+// a returning guest gets the full menu right away instead of after the password check
+try { var h = decodeURIComponent(location.hash.slice(1)); if (localStorage.getItem("bruiloft_pw") || (h && !/^(top|verhaal|programma|rsvp|locaties|cadeau|vragen|fotos|toegang)$/.test(h))) document.documentElement.classList.add("pw"); } catch (e) {}
+</script>
+<link rel="stylesheet" href="css/style.css?v=7">
 </head>
 <body>
 
@@ -23,8 +27,8 @@
   <button class="nav-toggle" aria-label="Menu" aria-expanded="false">☰</button>
   <ul>
     <li class="locked" hidden><a href="#programma">Programma</a></li>
-    <li class="locked" hidden><a href="#rsvp" class="nav-cta">Ben je erbij?</a></li>
-    <li hidden><a href="#locaties">Locaties</a></li>
+    <li><a href="#rsvp" class="nav-cta">Ben je erbij?</a></li>
+    <li class="nav-loc" hidden><a href="#locaties">Locaties</a></li>
     <li><a href="#cadeau">Cadeau</a></li>
     <li class="locked" hidden><a href="#vragen">Vragen</a></li>
     <li class="photos-link" hidden><a href="#fotos">Foto's</a></li>
@@ -129,6 +133,6 @@
 
 <script src="vendor/leaflet.js"></script>
 <script src="js/config.js?v=10"></script>
-<script src="js/app.js?v=13"></script>
+<script src="js/app.js?v=14"></script>
 </body>
 </html>

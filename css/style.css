@@ -166,3 +166,4 @@ body.checking #pw-form { opacity: .5; pointer-events: none; }
 body.checking #pw-err::before { content: "Even kijken…"; color: var(--ink, #333); }
 .photo { margin: 2.5rem 0 0; }
 .photo img { width: 100%; height: auto; border-radius: 4px; display: block; }
+html.pw #nav li.locked[hidden], html.pw #nav li.nav-loc[hidden] { display: list-item; }

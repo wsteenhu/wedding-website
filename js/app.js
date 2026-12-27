@@ -65,7 +65,7 @@
     $("#toegang").hidden = !!C;
     // the cards for the date jar are at the borrel
     $("#datepot").hidden = !C || !C.parts.some(k => k !== "ceremonie");
-    document.querySelectorAll('a[href="#rsvp"].btn').forEach(a => a.href = C ? "#rsvp" : "#toegang");
+    document.querySelectorAll('a[href="#rsvp"].btn, a[href="#toegang"].btn, .nav-cta').forEach(a => a.setAttribute("href", C ? "#rsvp" : "#toegang"));
     const lede = inv && C && parts.length < C.parts.length ? "Dat vieren we graag met jullie!" : C?.lede || "";
     $("#programma-lede").innerHTML = esc(lede) +
       (inv?.name ? ` <br><span class="small">Programma voor ${esc(inv.name)}. <button type="button" class="link-btn" id="not-me">Niet jij?</button></span>` : "");
@@ -313,6 +313,9 @@
 
   // a new card resets the household; a wrong one keeps the stored card
   async function unlock(fresh) {
+    try { return await unlock_(fresh); } finally { document.documentElement.classList.remove("pw"); }
+  }
+  async function unlock_(fresh) {
     if (!pw) return renderInvite();
     document.body.classList.add("checking");
     try {
